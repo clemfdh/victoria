@@ -67,6 +67,8 @@ let local={};try{local=JSON.parse(localStorage.getItem(CLE))||{}}catch{}
 const alea=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>(x%32).toString(32)).join(''),neuf=()=>({id:'g'+alea(15),s:alea(40),v:{},c:{}});
 const lien=/^#moi=([a-z0-9]{10,24})\.([a-z0-9]{20,80})$/.exec(location.hash);if(lien){local={id:lien[1],s:lien[2],v:{},c:{}};history.replaceState(null,'',location.pathname)}else if(!/^[a-z0-9]{10,24}$/.test(local.id||'')||!local.s)local=neuf();
 let miens=propre(local.v),avis=lisible(local.c),autres=new Map,dits=new Map,minuteur,cle=local.id,pret=false,touche=false,filtre='tout',prod='t',vue='galerie',ouvert=null,image=0,pile=[],fait=[];
+// votes transmis par l'ancienne page
+const repris=/^#reprise=([\w-]{4,60000})$/.exec(location.hash);if(repris){history.replaceState(null,'',location.pathname);try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(repris[1].replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0))));miens={...propre(o.v),...miens};avis={...lisible(o.c),...avis};touche=true}catch{}}
 const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify({id:local.id,s:local.s,v:miens,c:avis}))}catch{}};
 let tt;const dire=t=>{$('toast').textContent=t;$('toast').classList.add('la');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('la'),2600)};
 function totaux(){const t={},plus=v=>{for(const k in v){t[k]??=[0,0];t[k][v[k]>0?0:1]++}};for(const[k,v]of autres)if(k!==cle&&k!==local.id)plus(v);plus(miens);return t}
